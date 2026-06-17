@@ -18,6 +18,41 @@ library and avoid TypeScript issues, either in your editor, runtime, or build ti
   describe your scenario. Please also include a simple reproduction to aid in troubleshooting by
   this library's maintainers.
 </Callout>
+## Missing Web Crypto Types
+
+Some gill types rely on Web Crypto API types provided by TypeScript's DOM library. If your project
+explicitly configures the `lib` option in `tsconfig.json` without including `DOM`, TypeScript may report
+missing types such as:
+
+- `CryptoKey`
+- `CryptoKeyPair`
+- `SubtleCrypto`
+- `crypto`
+
+For example, the following configuration may cause type errors:
+
+```json
+{
+  "compilerOptions": {
+    "lib": ["ESNext"]
+  }
+}
+```
+
+### Solution
+
+Update your project's `tsconfig.json` file to include the `DOM` library:
+
+```json
+{
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM"]
+  }
+}
+```
+
+Alternatively, remove the explicit lib option and allow TypeScript to infer the appropriate default
+libraries for your environment.
 
 ## Running \*.ts files with NodeJS
 
