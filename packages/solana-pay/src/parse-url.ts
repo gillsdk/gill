@@ -92,7 +92,6 @@ function parseTransferRequestURL({ pathname, searchParams }: URL): SolanaPayTran
     } catch (err) {
       throw new SolanaPayParseURLError("amount invalid");
     }
-    if (!amount) throw new SolanaPayParseURLError("amount invalid");
     if (Number.isNaN(amount)) throw new SolanaPayParseURLError("amount NaN");
     if (amount < 0) throw new SolanaPayParseURLError("amount negative");
     // 0 is a valid `amount`
