@@ -165,6 +165,15 @@ describe("parseSolanaPayURL", () => {
       assert.equal(message, undefined);
       assert.equal(memo, undefined);
     });
+
+    it("should parse a zero amount", () => {
+      const url = "solana:nick6zJc6HpW3kfBm4xS2dmbuVRyb5F3AnUvj5ymzR5?amount=0";
+
+      const { recipient, amount } = parseSolanaPayURL(url) as SolanaPayTransferRequestURL;
+
+      assert.equal(recipient, pubkey);
+      assert.equal(amount, 0);
+    });
   });
 
   describe("errors", () => {
