@@ -70,6 +70,10 @@ function publish(tag) {
 
 function main() {
   if (!name || !version) throw new Error("Run this through a package script (missing package name or version)");
+  // a canary run must never publish a release version: npm never allows a published version to be reused
+  if (publishTag === "canary" && !/-canary-/.test(version)) {
+    throw new Error(`Refusing to publish ${name}@${version} as a canary: run canary-version.mjs first`);
+  }
 
   let registry;
   try {

@@ -1,16 +1,28 @@
+# Every npm publish for this repo runs from this one file, because npm's trusted publisher config names a single
+# workflow file per package. Publishing uses OIDC trusted publishing: no npm token is stored in the repo.
+#
+# - push to `master`: create/update the "Version Packages" PR, or publish releases once it is merged
+# - `canary` label on a PR from this repo, or a manual run with `channel: canary` on any branch: publish canary versions
 name: Version & Publish Packages
 
 on:
-  workflow_dispatch:
-    branches:
-      - master
-    paths-ignore:
-      - 'docs/**'
   push:
     branches:
       - master
     paths-ignore:
-      - 'docs/**'
+      - "docs/**"
+  pull_request:
+    types: [opened, synchronize, labeled]
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "release (master only) or canary (any branch)"
+        type: choice
+        options: [release, canary]
+        default: release
+
+permissions:
+  contents: read
 
 env:
   # Among other things, opts out of Turborepo telemetry
@@ -21,11 +33,19 @@ env:
   # Enables Turborepo Remote Caching.
   TURBO_REMOTE_CACHE_SIGNATURE_KEY: ${{ secrets.TURBO_REMOTE_CACHE_SIGNATURE_KEY }}
   TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
-  TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
+  TURBO_TEAM: ${{ vars.TURBO_TEAM }}
 
 jobs:
-  build-and-publish-to-npm:
+  version:
+    if: |
+      github.ref == 'refs/heads/master' &&
+      (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.channel == 'release'))
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      hasChangesets: ${{ steps.changesets.outputs.hasChangesets }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,38 +53,92 @@ jobs:
       - name: Install Dependencies
         uses: ./.github/workflows/actions/install-dependencies
 
-      - name: Configure NPM token
-        run: |
-          pnpm config set '//registry.npmjs.org/:_authToken' "${NPM_TOKEN}"
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: Create Changesets Pull Request or Trigger an NPM Publish
+      - name: Create or Update the "Version Packages" Pull Request
         id: changesets
         uses: changesets/action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  release:
+    needs: version
+    if: needs.version.outputs.hasChangesets == 'false'
+    runs-on: ubuntu-latest
+    # restrict this environment to the `master` branch in the repo settings
+    environment: npm
+    concurrency:
+      group: npm-release
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write # trusted publishing
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Dependencies
+        uses: ./.github/workflows/actions/install-dependencies
+        with:
+          cache: ""
+          trusted-publishing: "true"
+
       - name: Run Pre-Build Step
         run: pnpm prebuild --force=true
 
-      - name: Choose Build Step
-        id: build-step-decider
-        run:
-          echo "step-name=${{ steps.changesets.outputs.hasChangesets == 'false' && 'publish-packages
-          --concurrency=${TURBO_CONCURRENCY:-1}' || 'build' }}" >> $GITHUB_OUTPUT
-
-      - name: Run Build Step (force)
-        run: pnpm turbo ${{ steps.build-step-decider.outputs.step-name }} --force=true
+      - name: Publish Packages
+        run: pnpm turbo publish-packages --concurrency=${TURBO_CONCURRENCY:-1} --force=true
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           PUBLISH_TAG: next
 
-      # - name: Push Git Tag
-      #   if: steps.changesets.outputs.hasChangesets == 'false'
-      #   run: |
-      #     VERSION_TAG=v$(cd packages/library/ && pnpm pkg get version | sed -n '2p' | grep -o '"\([^"]\)\+"$' | tr -d \")
-      #     if ! git ls-remote --tags | grep -q "$VERSION_TAG"; then git tag $VERSION_TAG && git push --tags; fi
-      #   env:
-      #     GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  canary:
+    if: |
+      (github.event_name == 'workflow_dispatch' && inputs.channel == 'canary') ||
+      (github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        contains(github.event.pull_request.labels.*.name, 'canary'))
+    runs-on: ubuntu-latest
+    environment: npm-canary
+    concurrency:
+      group: npm-canary-${{ github.ref }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write # trusted publishing
+      pull-requests: write # remove the `canary` label
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Dependencies
+        uses: ./.github/workflows/actions/install-dependencies
+        with:
+          cache: ""
+          trusted-publishing: "true"
+
+      - name: Build
+        run: pnpm turbo build --force=true
+
+      - name: Publish Canary Releases
+        run: |
+          find packages/* -maxdepth 0 -type d -print0 | \
+            xargs -t0 -n 1 -I {} \
+              sh -c 'cd {} && pnpm pkg delete devDependencies'
+          # apply pending changesets (none on the Version Packages PR), then turn each upcoming version into a canary
+          pnpm changeset version
+          node packages/build-scripts/canary-version.mjs "$COMMIT_SHA"
+          pnpm turbo publish-packages --concurrency=${TURBO_CONCURRENCY:-1}
+        env:
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # changelog generation
+          PUBLISH_TAG: canary
+
+      - name: Remove canary label from PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.removeLabel({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              name: 'canary'
+            });

@@ -3,6 +3,11 @@
   "version": "0.0.1",
   "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gillsdk/gill.git",
+    "directory": "packages/build-scripts"
+  },
   "files": [
     "register-node-globals.mjs",
     "tsup.config.library.ts",

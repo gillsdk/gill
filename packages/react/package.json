@@ -64,6 +64,11 @@
   "bugs": {
     "url": "https://github.com/gillsdk/gill/issues"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gillsdk/gill.git",
+    "directory": "packages/react"
+  },
   "browserslist": [
     "supports bigint and not dead",
     "maintained node versions"

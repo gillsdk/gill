@@ -5,11 +5,6 @@
   "workspaces": [
     "packages/*"
   ],
-  "repository": {
-    "name": "gillsdk/gill",
-    "type": "git",
-    "url": "https://github.com/gillsdk/gill"
-  },
   "scripts": {
     "clean": "turbo run --concurrency=${TURBO_CONCURRENCY:-95.84%} clean && pnpm clean:root",
     "clean:root": "rimraf coverage dist build node_modules .turbo",
@@ -73,6 +68,10 @@
   "homepage": "https://gillsdk.com",
   "bugs": {
     "url": "https://github.com/gillsdk/gill/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gillsdk/gill.git"
   },
   "contributors": [
     {

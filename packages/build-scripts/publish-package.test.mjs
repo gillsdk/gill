@@ -7,6 +7,8 @@ import process from "node:process";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { canaryVersion } from "./canary-version.mjs";
+
 const SCRIPT = fileURLToPath(new URL("./publish-package.mjs", import.meta.url));
 
 // stub `npm` and `pnpm` on the `PATH`, so nothing ever reaches the registry
@@ -167,4 +169,28 @@ describe("publish-package", () => {
       }
     });
   }
+
+  it("refuses to publish a release version as a canary", () => {
+    for (const version of ["0.15.0", "0.15.0-rc.1"]) {
+      const result = run({ tag: "canary", version, view: published("0.14.0") });
+      assert.deepEqual(result.calls, []);
+      assert.notEqual(result.status, 0);
+    }
+  });
+});
+
+describe("canaryVersion", () => {
+  const date = new Date("2026-12-10T17:45:01.123Z");
+
+  it("keeps the upcoming version and adds a unique suffix", () => {
+    assert.equal(canaryVersion("0.15.0", "abc1234def", date), "0.15.0-canary-20261210174501-abc1234");
+  });
+
+  it("drops an existing prerelease and build", () => {
+    assert.equal(canaryVersion("1.0.0-rc.1+build", "", date), "1.0.0-canary-20261210174501");
+  });
+
+  it("stays valid semver for an all-digit sha", () => {
+    assert.match(canaryVersion("0.15.0", "0123456", date), /^0\.15\.0-canary-20261210174501-0123456$/);
+  });
 });
