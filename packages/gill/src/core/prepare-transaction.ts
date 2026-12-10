@@ -1,4 +1,3 @@
-import { COMPUTE_BUDGET_PROGRAM_ADDRESS, getSetComputeUnitLimitInstruction } from "@solana-program/compute-budget";
 import type {
   GetLatestBlockhashApi,
   Rpc,
@@ -12,21 +11,21 @@ import {
   assertIsTransactionMessageWithBlockhashLifetime,
   setTransactionMessageLifetimeUsingBlockhash,
 } from "@solana/kit";
-import { isSetComputeLimitInstruction, estimateComputeUnitLimitFactory } from "../programs/compute-budget";
+import { COMPUTE_BUDGET_PROGRAM_ADDRESS, getSetComputeUnitLimitInstruction } from "@solana-program/compute-budget";
+
+import { estimateComputeUnitLimitFactory, isSetComputeLimitInstruction } from "../programs/compute-budget";
 import { transactionToBase64WithSigners } from "./base64-to-transaction";
 import { debug, isDebugEnabled } from "./debug";
 
-type PrepareCompilableTransactionMessage = TransactionMessageWithFeePayer & TransactionMessage;
+type PrepareCompilableTransactionMessage = TransactionMessage & TransactionMessageWithFeePayer;
 
 export type PrepareTransactionConfig<TMessage extends PrepareCompilableTransactionMessage> = {
   /**
-   * Transaction to prepare for sending to the blockchain
-   */
-  transaction: TMessage;
-  /**
-   * RPC client capable of simulating transactions and getting the latest blockhash
+   * Whether or not you wish to force reset the latest blockhash (if one is already set)
+   *
+   * Default: `true`
    **/
-  rpc: Rpc<GetLatestBlockhashApi & SimulateTransactionApi>;
+  blockhashReset?: boolean;
   /**
    * Multiplier applied to the simulated compute unit value obtained from simulation
    *
@@ -39,11 +38,13 @@ export type PrepareTransactionConfig<TMessage extends PrepareCompilableTransacti
    **/
   computeUnitLimitReset?: boolean;
   /**
-   * Whether or not you wish to force reset the latest blockhash (if one is already set)
-   *
-   * Default: `true`
+   * RPC client capable of simulating transactions and getting the latest blockhash
    **/
-  blockhashReset?: boolean;
+  rpc: Rpc<GetLatestBlockhashApi & SimulateTransactionApi>;
+  /**
+   * Transaction to prepare for sending to the blockchain
+   */
+  transaction: TMessage;
 };
 
 /**

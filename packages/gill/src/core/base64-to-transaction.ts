@@ -1,8 +1,8 @@
 import type {
   Base64EncodedWireTransaction,
+  Transaction,
   TransactionMessage,
   TransactionMessageWithFeePayer,
-  Transaction,
 } from "@solana/kit";
 import {
   compileTransaction,
@@ -20,7 +20,7 @@ import {
  * Use {@link transactionToBase64WithSignatures} sign and base64 encode
  */
 export function transactionToBase64(
-  tx: (TransactionMessage & TransactionMessageWithFeePayer) | Transaction,
+  tx: Transaction | (TransactionMessage & TransactionMessageWithFeePayer),
 ): Base64EncodedWireTransaction {
   if ("messageBytes" in tx) return pipe(tx, getBase64EncodedWireTransaction);
   else return pipe(tx, compileTransaction, getBase64EncodedWireTransaction);
@@ -32,7 +32,7 @@ export function transactionToBase64(
  * See also {@link partiallySignTransactionMessageWithSigners}
  */
 export async function transactionToBase64WithSigners(
-  tx: (TransactionMessage & TransactionMessageWithFeePayer) | Transaction,
+  tx: Transaction | (TransactionMessage & TransactionMessageWithFeePayer),
 ): Promise<Base64EncodedWireTransaction> {
   if ("messageBytes" in tx) return transactionToBase64(tx);
   else return transactionToBase64(await partiallySignTransactionMessageWithSigners(tx));

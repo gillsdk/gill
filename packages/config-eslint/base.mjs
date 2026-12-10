@@ -26,7 +26,8 @@ export default [
             'jest/expect-expect': [
                 'error',
                 {
-                    assertFunctionNames: ['expect', 'expectNewPreOffset', 'expectNewPostOffset'],
+                    // `assert` and `assert.*` are `node:assert`, used by most test files
+                    assertFunctionNames: ['expect', 'expectNewPreOffset', 'expectNewPostOffset', 'assert', 'assert.**'],
                 },
             ],
         },
