@@ -8,7 +8,7 @@ import { useSolanaClient } from "./client.js";
 import type { GillUseRpcHook } from "./types.js";
 
 type UseRecentPrioritizationFeesInput = Simplify<
-  Pick<GillUseRpcHook<{}>, "abortSignal" | "options"> & {
+  Pick<GillUseRpcHook<unknown>, "abortSignal" | "options"> & {
     addresses?: Parameters<GetRecentPrioritizationFeesApi["getRecentPrioritizationFees"]>[0];
   }
 >;

@@ -15,10 +15,13 @@
   ],
   "scripts": {
     "test:unit:node": "node --test publish-package.test.mjs",
+    "lint": "eslint '*.mjs'",
+    "lint:fix": "eslint --fix '*.mjs'",
     "style:check": "prettier --check '*.{mjs,json}'",
     "style:fix": "pnpm style:check --write"
   },
   "devDependencies": {
+    "@gillsdk/config-eslint": "workspace:*",
     "@types/jscodeshift": "^0.12.0",
     "browserslist-to-esbuild": "^2.1.1",
     "jscodeshift": "^17.1.1"
