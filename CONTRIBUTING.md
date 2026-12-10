@@ -62,6 +62,34 @@ pnpm test
 Please ensure that all tests are passing when submitting a pull request. If you're adding new features to the gill sdk,
 always include tests.
 
+## Release tags
+
+When packages are published (other than `canary` releases), the `latest` and `next` npm tags never move to a lower
+version:
+
+- a stable version higher than `latest` takes `latest`, and `next` if it is also higher than `next`
+- a prerelease higher than `latest` and `next` takes `next`. It never takes `latest` (except on a package's first
+  publish, where npm sets it)
+- any other stable version, like a `0.15.1` patch released after `0.17.0`, is tagged `release-X.Y` (here
+  `release-0.15`). Install it with `gill@release-0.15`
+- any other prerelease is tagged `prerelease-X.Y`, so `release-X.Y` stays on a stable version
+
+If publishing succeeds but adding `latest` fails, rerun the publish to add it.
+
+To roll back a release by hand, move **both** `latest` and `next` to the older version. If only `latest` is moved, the
+next publish run (any push to `master` without pending changesets) sees `next` ahead of it and moves `latest` back. Do
+this for each package being rolled back (`gill`, `@gillsdk/react`, `@gillsdk/solana-pay`), each with its own older
+version:
+
+```sh
+npm dist-tag add gill@<older-version> latest
+npm dist-tag add gill@<older-version> next
+npm dist-tag add @gillsdk/react@<older-version> latest
+npm dist-tag add @gillsdk/react@<older-version> next
+npm dist-tag add @gillsdk/solana-pay@<older-version> latest
+npm dist-tag add @gillsdk/solana-pay@<older-version> next
+```
+
 ## Pull request process
 
 When submitting a pull request:

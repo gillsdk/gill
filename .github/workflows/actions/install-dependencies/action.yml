@@ -3,7 +3,15 @@ description: Sets up Node and its package manager, then installs all dependencie
 
 inputs:
   version:
-    default: 'lts/*'
+    default: "lts/*"
+    type: string
+  cache:
+    description: Package manager to cache downloads for. Pass an empty string to disable (publish jobs must)
+    default: "pnpm"
+    type: string
+  trusted-publishing:
+    description: Install an npm CLI that supports trusted publishing (OIDC publish and dist-tag)
+    default: "false"
     type: string
 
 runs:
@@ -18,7 +26,13 @@ runs:
       uses: actions/setup-node@v4
       with:
         node-version: ${{ inputs.version }}
-        cache: 'pnpm'
+        cache: ${{ inputs.cache }}
+
+    # pnpm 9 hands `publish` and `dist-tag` to the npm CLI; OIDC dist-tag needs npm >= 11.21.0
+    - name: Install npm for trusted publishing
+      if: inputs.trusted-publishing == 'true'
+      shell: bash
+      run: npm install --global npm@^11.21.0 && npm --version
 
     - name: Install dependencies
       shell: bash

@@ -34,9 +34,15 @@ When a PR is merged to the `master` branch, this github action will do one of tw
 2. If the last merge to the `master` branch was a "Version Packages" PR, the actions will publish all the changed
    packages.
 
-This repo has an NPM token stored in it for the [`gill-maintainers`](https://www.npmjs.com/~gill-maintainers) NPM user
-which is the CI bot account for publishing. This account should be the only authorized user to publish these packages,
-helping to mitigate various supply chain attacks that have become so common :/
+Canary versions (`0.0.0-canary-*`, npm tag `canary`) are published by the same action from any branch: add the `canary`
+label to a PR from this repo, or run the action manually with `channel: canary`.
+
+Publishing uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC): no npm token is stored in
+this repo. Each public package (`gill`, `@gillsdk/react`, `@gillsdk/solana-pay`) has a trusted publisher on npmjs.com
+for the `gillsdk/gill` repo and the `publish-packages.yml` workflow, allowing `npm publish` and `npm dist-tag`. That
+workflow filename is part of the config: renaming the file, or publishing from another workflow, fails. The release job
+runs in the `npm` GitHub environment (`master` only), canaries in `npm-canary`. A new package needs its first version
+published by hand before a trusted publisher can be added to it.
 
 # Multiple import paths
 

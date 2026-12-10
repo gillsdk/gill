@@ -26,7 +26,15 @@
     "publish-packages": {
       "cache": false,
       "dependsOn": ["build", "test"],
-      "passThroughEnv": ["GH_TOKEN", "NPM_TOKEN", "PUBLISH_TAG"]
+      "passThroughEnv": [
+        "PUBLISH_TAG",
+        "GITHUB_TOKEN",
+        "ACTIONS_ID_TOKEN_REQUEST_URL",
+        "ACTIONS_ID_TOKEN_REQUEST_TOKEN",
+        "GITHUB_*",
+        "RUNNER_*",
+        "CI"
+      ]
     },
     "compile:docs": {
       "dependsOn": ["^compile:typedefs"],

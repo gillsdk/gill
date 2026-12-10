@@ -3,11 +3,21 @@
   "version": "0.0.1",
   "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gillsdk/gill.git",
+    "directory": "packages/build-scripts"
+  },
   "files": [
     "register-node-globals.mjs",
     "tsup.config.library.ts",
     "tsup.config.package.ts"
   ],
+  "scripts": {
+    "test:unit:node": "node --test publish-package.test.mjs",
+    "style:check": "prettier --check '*.{mjs,json}'",
+    "style:fix": "pnpm style:check --write"
+  },
   "devDependencies": {
     "@types/jscodeshift": "^0.12.0",
     "browserslist-to-esbuild": "^2.1.1",
