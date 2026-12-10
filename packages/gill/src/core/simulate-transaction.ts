@@ -1,11 +1,12 @@
 import type {
-  TransactionMessage,
-  TransactionMessageWithFeePayer,
   Rpc,
   SimulateTransactionApi,
   Transaction,
+  TransactionMessage,
+  TransactionMessageWithFeePayer,
 } from "@solana/kit";
 import { getBase64EncodedWireTransaction, partiallySignTransactionMessageWithSigners } from "@solana/kit";
+
 import type { Simplify } from "./../types/index";
 
 export type SimulateTransactionFunction = (
@@ -32,20 +33,20 @@ export function simulateTransactionFactory({
   rpc,
 }: SimulateTransactionFactoryConfig<"localnet">): SimulateTransactionFunction;
 export function simulateTransactionFactory<
-  TCluster extends "devnet" | "mainnet" | "testnet" | "localnet" | void = void,
+  TCluster extends "devnet" | "localnet" | "mainnet" | "testnet" | void = void,
 >({ rpc }: SimulateTransactionFactoryConfig<TCluster>): SimulateTransactionFunction {
   return async function simulateTransaction(transaction, config) {
     if ("messageBytes" in transaction == false) {
       transaction = await partiallySignTransactionMessageWithSigners(transaction);
     }
 
-    return rpc
+    return await rpc
       .simulateTransaction(getBase64EncodedWireTransaction(transaction), {
         replaceRecentBlockhash: true,
         // innerInstructions: true,
         ...config,
-        sigVerify: false,
         encoding: "base64",
+        sigVerify: false,
       })
       .send();
   };

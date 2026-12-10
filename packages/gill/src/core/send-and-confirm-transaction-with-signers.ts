@@ -29,18 +29,19 @@ import {
   signTransactionMessageWithSigners,
 } from "@solana/kit";
 import { type waitForRecentTransactionConfirmation } from "@solana/transaction-confirmation";
+
 import { debug } from "./debug";
 import { getExplorerLink } from "./explorer";
 
 interface SendAndConfirmTransactionWithBlockhashLifetimeConfig extends SendTransactionConfigWithoutEncoding {
+  abortSignal?: AbortSignal;
+  commitment: Commitment;
   confirmRecentTransaction: (
     config: Omit<
       Parameters<typeof waitForRecentTransactionConfirmation>[0],
       "getBlockHeightExceedencePromise" | "getRecentSignatureConfirmationPromise"
     >,
   ) => Promise<void>;
-  abortSignal?: AbortSignal;
-  commitment: Commitment;
 }
 
 type SendTransactionConfigWithoutEncoding = Omit<
@@ -49,9 +50,9 @@ type SendTransactionConfigWithoutEncoding = Omit<
 >;
 
 type SendableTransaction =
-  | (TransactionMessage & TransactionMessageWithFeePayer)
+  | (BaseTransactionMessage & TransactionMessageWithFeePayer)
   | (FullySignedTransaction & TransactionWithLifetime)
-  | (BaseTransactionMessage & TransactionMessageWithFeePayer);
+  | (TransactionMessage & TransactionMessageWithFeePayer);
 
 export type SendAndConfirmTransactionWithSignersFunction = (
   transaction: SendableTransaction,
@@ -62,7 +63,7 @@ export type SendAndConfirmTransactionWithSignersFunction = (
 ) => Promise<Signature>;
 
 type SendAndConfirmTransactionWithSignersFactoryConfig<TCluster> = {
-  rpc: Rpc<GetEpochInfoApi & GetSignatureStatusesApi & SendTransactionApi & GetLatestBlockhashApi> & {
+  rpc: Rpc<GetEpochInfoApi & GetLatestBlockhashApi & GetSignatureStatusesApi & SendTransactionApi> & {
     "~cluster"?: TCluster;
   };
   rpcSubscriptions: RpcSubscriptions<SignatureNotificationsApi & SlotNotificationsApi> & {
@@ -87,15 +88,15 @@ export function sendAndConfirmTransactionWithSignersFactory({
   rpcSubscriptions,
 }: SendAndConfirmTransactionWithSignersFactoryConfig<"localnet">): SendAndConfirmTransactionWithSignersFunction;
 export function sendAndConfirmTransactionWithSignersFactory<
-  TCluster extends "devnet" | "mainnet" | "testnet" | "localnet" | undefined = undefined,
+  TCluster extends "devnet" | "localnet" | "mainnet" | "testnet" | undefined = undefined,
 >({
   rpc,
   rpcSubscriptions,
 }: SendAndConfirmTransactionWithSignersFactoryConfig<TCluster>): SendAndConfirmTransactionWithSignersFunction {
-  // @ts-ignore - TODO(FIXME)
+  // @ts-expect-error - TODO(FIXME)
   const sendAndConfirmTransaction = sendAndConfirmTransactionFactory({ rpc, rpcSubscriptions });
   return async function sendAndConfirmTransactionWithSigners(transaction, config = { commitment: "confirmed" }) {
-    let signedTransaction: (Transaction & FullySignedTransaction) | undefined;
+    let signedTransaction: (FullySignedTransaction & Transaction) | undefined;
 
     if ("messageBytes" in transaction === false) {
       if ("lifetimeConstraint" in transaction === false) {
@@ -120,7 +121,7 @@ export function sendAndConfirmTransactionWithSignersFactory<
     if (!signedTransaction) {
       // Cast via unknown to acknowledge the developer intent: if the
       // caller passed a fully-signed transaction, treat it as such.
-      signedTransaction = transaction as unknown as Transaction & FullySignedTransaction;
+      signedTransaction = transaction as unknown as FullySignedTransaction & Transaction;
     }
 
     assertIsTransactionWithBlockhashLifetime(signedTransaction);

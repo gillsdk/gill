@@ -41,10 +41,12 @@ export function createSolanaClient<TCluster extends ModifiedClusterUrl>({
   if (urlOrMoniker instanceof URL == false) {
     try {
       urlOrMoniker = new URL(urlOrMoniker.toString());
-    } catch (err) {
+    } catch {
       try {
-        urlOrMoniker = new URL(getPublicSolanaRpcUrl(urlOrMoniker.toString() as any));
-      } catch (err) {
+        urlOrMoniker = new URL(
+          getPublicSolanaRpcUrl(urlOrMoniker.toString() as Parameters<typeof getPublicSolanaRpcUrl>[0]),
+        );
+      } catch {
         throw new Error("Invalid URL or cluster moniker");
       }
     }
@@ -77,12 +79,12 @@ export function createSolanaClient<TCluster extends ModifiedClusterUrl>({
     rpc,
     rpcSubscriptions,
     sendAndConfirmTransaction: sendAndConfirmTransactionWithSignersFactory({
-      // @ts-ignore - TODO(FIXME:nick)
+      // @ts-expect-error - TODO(FIXME:nick)
       rpc,
-      // @ts-ignore - TODO(FIXME:nick)
+      // @ts-expect-error - TODO(FIXME:nick)
       rpcSubscriptions,
     }),
-    // @ts-ignore
+    // @ts-expect-error - TODO(FIXME:nick)
     simulateTransaction: simulateTransactionFactory({ rpc }),
     urlOrMoniker: urlOrMoniker.toString() as TCluster,
   };

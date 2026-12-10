@@ -14,5 +14,7 @@ type ExplorerLinkBlock = {
  * @param cluster - Default: `mainnet`
  */
 export type GetExplorerLinkArgs = {
-  cluster?: SolanaClusterMoniker | "mainnet-beta" | "localhost";
-} & (ExplorerLinkAccount | ExplorerLinkTransaction | ExplorerLinkBlock | {});
+  cluster?: SolanaClusterMoniker | "localhost" | "mainnet-beta";
+  // `{}` keeps the public type unchanged, `object` would also accept values typed without these keys
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+} & (ExplorerLinkAccount | ExplorerLinkBlock | ExplorerLinkTransaction | {});

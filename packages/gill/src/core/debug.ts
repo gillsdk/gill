@@ -2,19 +2,21 @@
  *
  */
 
-type LogLevel = "debug" | "info" | "warn" | "error";
+type LogLevel = "debug" | "error" | "info" | "warn";
 
 const GILL_LOG_LEVELS: Record<LogLevel, number> = {
   debug: 0,
+  error: 3,
   info: 1,
   warn: 2,
-  error: 3,
 };
 
 declare global {
   /**
    * Whether or not to enable debug mode. When enabled, default log level of `info`
    */
+  // `var` is required to declare a property on `globalThis`
+  // eslint-disable-next-line no-var
   var __GILL_DEBUG__: boolean | undefined;
   /**
    * Set the a desired level of logs to be output in the application
@@ -22,13 +24,14 @@ declare global {
    * - Default: `info`
    * - Options: `debug` | `info` | `warn` | `error`
    */
+  // eslint-disable-next-line no-var
   var __GILL_DEBUG_LEVEL__: LogLevel | undefined;
 }
 
 const getMinLogLevel = (): LogLevel =>
   (process.env.GILL_DEBUG_LEVEL as LogLevel) ||
   global.__GILL_DEBUG_LEVEL__ ||
-  (typeof window !== "undefined" && (window as any).__GILL_DEBUG_LEVEL__) ||
+  (typeof window !== "undefined" && window.__GILL_DEBUG_LEVEL__) ||
   "info";
 
 /**
@@ -41,7 +44,7 @@ export const isDebugEnabled = (): boolean =>
       process.env.GILL_DEBUG === "true" ||
       process.env.GILL_DEBUG === "1" ||
       global.__GILL_DEBUG__ === true ||
-      (typeof window !== "undefined" && (window as any).__GILL_DEBUG__ === true),
+      (typeof window !== "undefined" && window.__GILL_DEBUG__ === true),
   );
 
 /**

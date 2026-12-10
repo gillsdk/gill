@@ -1,4 +1,7 @@
 import { getBase64Encoder, getTransactionDecoder, type Transaction } from "@solana/kit";
+
+// only used by TSDoc links, which lint does not count as a use
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import type { transactionToBase64, transactionToBase64WithSigners } from "./base64-to-transaction";
 
 /**
