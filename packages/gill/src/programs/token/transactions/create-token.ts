@@ -24,8 +24,15 @@ type GetCreateTokenTransactionInput = Simplify<
  * The transaction has the following defaults:
  * - Default `version` = `legacy`
  * - Default `computeUnitLimit`:
- *    - for TOKEN_PROGRAM_ADDRESS => `60_000`
+ *    - for TOKEN_PROGRAM_ADDRESS => `80_000`
  *    - for TOKEN_2022_PROGRAM_ADDRESS => `10_000`
+ *
+ * @remarks
+ *
+ * - TOKEN_PROGRAM_ADDRESS: uses up to about 39_000cu, plus 1_500cu for each extra bump search iteration of the
+ *   metadata and edition addresses, so the cost depends on the `mint`
+ * - TOKEN_2022_PROGRAM_ADDRESS: uses up to about 9_400cu with the largest metadata that fits in a transaction,
+ *   and does not depend on the `mint`
  *
  * @example
  *
@@ -74,16 +81,20 @@ export async function buildCreateTokenTransaction<
   if (args.tokenProgram === TOKEN_PROGRAM_ADDRESS) {
     metadataAddress = await getTokenMetadataAddress(args.mint);
 
-    // default a reasonably low computeUnitLimit based on simulation data
     if (!args.computeUnitLimit) {
-      // creating the token's mint is around 3219cu (and stable?)
-      // token metadata is the rest... and fluctuates a lot based on the pda and amount of metadata
-      args.computeUnitLimit = 60_000;
+      /**
+       * at most 38_979cu when both bump searches take 1 iteration, measured on a local validator over name, symbol
+       * and uri lengths (short metadata costs more than long). the token metadata program searches for two addresses
+       * (metadata and edition), each adding 1_500cu per extra iteration.
+       *
+       * `80_000` covers 27 extra iterations in total, so about 1 in 18 million mints need more
+       */
+      args.computeUnitLimit = 80_000;
     }
   } else if (args.tokenProgram === TOKEN_2022_PROGRAM_ADDRESS) {
     if (!args.computeUnitLimit) {
-      // token22 token creation, with metadata is (seemingly stable) around 7647cu,
-      // but consume more with more metadata provided
+      // between 8_189cu and 9_327cu, measured on a local validator, up to the largest metadata that fits in a
+      // transaction. there is no bump search, so the cost does not vary by `mint`
       args.computeUnitLimit = 10_000;
     }
   }

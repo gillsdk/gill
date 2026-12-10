@@ -86,7 +86,7 @@ For example, if your token has `decimals = 9` (the most common for fungible toke
 
 The simplest way to transfer tokens is using the `buildTransferTokensTransaction()` helper from
 `gill/programs`. It automatically derives the source and destination wallet's ATAs and sets compute
-unit limits (default 31,000 CU).
+unit limits (default 80,000 CU).
 
 ```ts
 import { buildTransferTokensTransaction } from "gill/programs";
