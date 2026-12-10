@@ -12,7 +12,7 @@
     "move:docs": "pnpm clean:docs && cp -rf ./.docs/* ../../docs/content/api/react",
     "clean:docs": "mkdir -p ../../docs/content/api/react && rimraf ../../docs/content/api/react/*",
     "prepublishOnly": "pnpm pkg delete devDependencies",
-    "publish-impl": "npm view $npm_package_name@$npm_package_version > /dev/null 2>&1 || (pnpm publish --tag ${PUBLISH_TAG:-canary} --access public --no-git-checks && (([ \"$PUBLISH_TAG\" != \"canary\" ] && pnpm dist-tag add $npm_package_name@$npm_package_version latest) || true))",
+    "publish-impl": "node ../build-scripts/publish-package.mjs",
     "publish-packages": "pnpm prepublishOnly && pnpm publish-impl",
     "coverage": "pnpm test:unit:node --coverage",
     "coverage:open": "export BROWSER=brave && xdg-open ./coverage/lcov-report/index.html > /dev/null",
