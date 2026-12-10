@@ -1,11 +1,10 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
-
 import type { BaseTransactionMessage, KeyPairSigner, TransactionMessageWithBlockhashLifetime } from "@solana/kit";
 import { signTransactionMessageWithSigners } from "@solana/kit";
-import { GetCreateTokenInstructionsArgs, buildCreateTokenTransaction } from "../programs/token";
+
+import { buildCreateTokenTransaction, GetCreateTokenInstructionsArgs } from "../programs/token";
 
 // [DESCRIBE] buildCreateTokenTransaction
-async () => {
+void (async () => {
   const mint = null as unknown as KeyPairSigner;
   const signer = null as unknown as KeyPairSigner;
   const latestBlockhash = null as unknown as TransactionMessageWithBlockhashLifetime["lifetimeConstraint"];
@@ -15,47 +14,47 @@ async () => {
   {
     (await buildCreateTokenTransaction({
       feePayer: signer,
-      mint,
       metadata,
+      mint,
     })) satisfies BaseTransactionMessage<"legacy">;
 
     (await buildCreateTokenTransaction({
       feePayer: signer,
-      version: "legacy",
-      mint,
       metadata,
+      mint,
+      version: "legacy",
     })) satisfies BaseTransactionMessage<"legacy">;
 
     const txSignable = (await buildCreateTokenTransaction({
       feePayer: signer,
-      version: "legacy",
-      mint,
-      metadata,
       latestBlockhash,
+      metadata,
+      mint,
+      version: "legacy",
     })) satisfies BaseTransactionMessage<"legacy"> & TransactionMessageWithBlockhashLifetime;
 
     // Should be a signable transaction
-    signTransactionMessageWithSigners(txSignable);
+    void signTransactionMessageWithSigners(txSignable);
   }
 
   // Version 0 transaction
   {
     (await buildCreateTokenTransaction({
       feePayer: signer,
-      version: 0,
-      mint,
       metadata,
+      mint,
+      version: 0,
     })) satisfies BaseTransactionMessage<0>;
 
     const txSignable = (await buildCreateTokenTransaction({
       feePayer: signer,
-      version: 0,
-      mint,
-      metadata,
       latestBlockhash,
+      metadata,
+      mint,
+      version: 0,
     })) satisfies BaseTransactionMessage<0> & TransactionMessageWithBlockhashLifetime;
 
     // Should be a signable transaction
-    signTransactionMessageWithSigners(txSignable);
+    void signTransactionMessageWithSigners(txSignable);
   }
-};
+});

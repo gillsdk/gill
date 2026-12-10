@@ -8,6 +8,7 @@ import type {
   SolanaRpcApiMainnet,
 } from "@solana/kit";
 import { sendAndConfirmDurableNonceTransactionFactory, sendAndConfirmTransactionFactory } from "@solana/kit";
+
 import { createSolanaClient } from "../core";
 
 // [DESCRIBE] createSolanaClient
@@ -31,7 +32,7 @@ import { createSolanaClient } from "../core";
     mainnetRpc satisfies RpcTestnet<SolanaRpcApi>;
 
     // should have access to `simulateTransaction`
-    simulateTransaction;
+    simulateTransaction satisfies unknown;
 
     sendAndConfirmTransactionFactory({
       rpc: mainnetRpc,
@@ -61,7 +62,7 @@ import { createSolanaClient } from "../core";
     devnetRpc satisfies RpcMainnet<SolanaRpcApiMainnet>;
 
     // should have access to `simulateTransaction`
-    simulateTransaction;
+    simulateTransaction satisfies unknown;
 
     sendAndConfirmTransactionFactory({
       rpc: devnetRpc,
@@ -91,7 +92,7 @@ import { createSolanaClient } from "../core";
     testnetRpc satisfies RpcMainnet<SolanaRpcApiMainnet>;
 
     // should have access to `simulateTransaction`
-    simulateTransaction;
+    simulateTransaction satisfies unknown;
 
     sendAndConfirmTransactionFactory({
       rpc: testnetRpc,
@@ -122,16 +123,16 @@ import { createSolanaClient } from "../core";
     localnetRpc satisfies RpcMainnet<SolanaRpcApiMainnet>;
 
     // should have access to `simulateTransaction`
-    simulateTransaction;
+    simulateTransaction satisfies unknown;
 
     sendAndConfirmTransactionFactory({
       rpc: localnetRpc,
-      // @ts-ignore - kit does not yet support `localnet` as a cluster
+      // @ts-expect-error - kit does not yet support `localnet` as a cluster
       rpcSubscriptions: localnetRpcSubscriptions,
     });
     sendAndConfirmDurableNonceTransactionFactory({
       rpc: localnetRpc,
-      // @ts-ignore - kit does not yet support `localnet` as a cluster
+      // @ts-expect-error - kit does not yet support `localnet` as a cluster
       rpcSubscriptions: localnetRpcSubscriptions,
     });
   }
@@ -155,7 +156,7 @@ import { createSolanaClient } from "../core";
     genericRpc satisfies RpcMainnet<SolanaRpcApiMainnet>;
 
     // should have access to `simulateTransaction`
-    simulateTransaction;
+    simulateTransaction satisfies unknown;
 
     sendAndConfirmTransactionFactory({
       rpc: genericRpc,
