@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
-
 import type {
   FullySignedTransaction,
   Rpc,
@@ -11,6 +9,7 @@ import type {
   TransactionMessage,
   TransactionMessageWithFeePayer,
 } from "@solana/kit";
+
 import { simulateTransactionFactory } from "../core/simulate-transaction";
 
 const rpc = null as unknown as Rpc<SimulateTransactionApi>;
@@ -20,7 +19,7 @@ const rpcMainnet = null as unknown as RpcMainnet<SimulateTransactionApi>;
 
 const baseTransaction = null as unknown as Transaction;
 const compilableTransaction = null as unknown as TransactionMessage & TransactionMessageWithFeePayer;
-const signedTransaction = null as unknown as Transaction & FullySignedTransaction;
+const signedTransaction = null as unknown as FullySignedTransaction & Transaction;
 
 // [DESCRIBE] simulateTransactionFactory
 {
@@ -36,10 +35,10 @@ const signedTransaction = null as unknown as Transaction & FullySignedTransactio
     const simulateTransaction = simulateTransactionFactory({ rpc });
 
     // It can accept a compilable transaction
-    simulateTransaction(compilableTransaction);
-    simulateTransaction(baseTransaction);
+    void simulateTransaction(compilableTransaction);
+    void simulateTransaction(baseTransaction);
 
     // It can accepted a signed transaction
-    simulateTransaction(signedTransaction);
+    void simulateTransaction(signedTransaction);
   }
 }

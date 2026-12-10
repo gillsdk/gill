@@ -15,7 +15,7 @@ describe("isDebugEnabled", () => {
 
     // Clear window if it exists
     if (typeof window !== "undefined") {
-      (window as any).__GILL_DEBUG__ = undefined;
+      (window as unknown as { __GILL_DEBUG__?: boolean }).__GILL_DEBUG__ = undefined;
     }
   });
 
@@ -55,18 +55,13 @@ describe("isDebugEnabled", () => {
     expect(isDebugEnabled()).toBe(true);
   });
 
-  it("should return true when global.__GILL_DEBUG_LEVEL__ is set", () => {
-    global.__GILL_DEBUG_LEVEL__ = "debug";
-    expect(isDebugEnabled()).toBe(true);
-  });
-
-  it("should return true when global.__GILL_DEBUG_LEVEL__ is set", () => {
+  it("should return true when global.__GILL_DEBUG_LEVEL__ is set to debug", () => {
     global.__GILL_DEBUG_LEVEL__ = "debug";
     expect(isDebugEnabled()).toBe(true);
   });
 
   it("should return true when global.__GILL_DEBUG_LEVEL__ is set with any value", () => {
-    global.__GILL_DEBUG_LEVEL__ = "any" as any;
+    global.__GILL_DEBUG_LEVEL__ = "any" as never;
     expect(isDebugEnabled()).toBe(true);
   });
 
@@ -92,11 +87,11 @@ describe("debug logger", () => {
 
   // Mock all console methods
   beforeEach(() => {
-    console.log = jest.fn();
-    console.debug = jest.fn();
-    console.info = jest.fn();
-    console.warn = jest.fn();
-    console.error = jest.fn();
+    jest.spyOn(console, "log").mockImplementation();
+    jest.spyOn(console, "debug").mockImplementation();
+    jest.spyOn(console, "info").mockImplementation();
+    jest.spyOn(console, "warn").mockImplementation();
+    jest.spyOn(console, "error").mockImplementation();
 
     // Reset env and global
     jest.resetModules();

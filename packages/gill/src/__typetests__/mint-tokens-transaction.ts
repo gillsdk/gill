@@ -1,16 +1,15 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
-
 import type {
   Address,
-  KeyPairSigner,
   BaseTransactionMessage,
+  KeyPairSigner,
   TransactionMessageWithBlockhashLifetime,
 } from "@solana/kit";
 import { signTransactionMessageWithSigners } from "@solana/kit";
+
 import { buildMintTokensTransaction } from "../programs/token";
 
 // [DESCRIBE] buildMintTokensTransaction
-async () => {
+void (async () => {
   const signer = null as unknown as KeyPairSigner;
   const latestBlockhash = null as unknown as TransactionMessageWithBlockhashLifetime["lifetimeConstraint"];
 
@@ -22,63 +21,63 @@ async () => {
   // Legacy transaction
   {
     (await buildMintTokensTransaction({
-      feePayer: signer,
-      mint,
-      destination,
       amount: 0,
       ata,
+      destination,
+      feePayer: signer,
+      mint,
       mintAuthority,
     })) satisfies BaseTransactionMessage<"legacy">;
 
     (await buildMintTokensTransaction({
-      feePayer: signer,
-      version: "legacy",
-      mint,
-      destination,
       amount: 0n,
       ata,
+      destination,
+      feePayer: signer,
+      mint,
       mintAuthority,
+      version: "legacy",
     })) satisfies BaseTransactionMessage<"legacy">;
 
     const txSignable = (await buildMintTokensTransaction({
-      feePayer: signer,
-      version: "legacy",
-      mint,
-      destination,
       amount: 0,
       ata,
-      mintAuthority,
+      destination,
+      feePayer: signer,
       latestBlockhash,
+      mint,
+      mintAuthority,
+      version: "legacy",
     })) satisfies BaseTransactionMessage<"legacy"> & TransactionMessageWithBlockhashLifetime;
 
     // Should be a signable transaction
-    signTransactionMessageWithSigners(txSignable);
+    void signTransactionMessageWithSigners(txSignable);
   }
 
   // Version 0 transaction
   {
     (await buildMintTokensTransaction({
-      feePayer: signer,
-      version: 0,
-      mint,
-      destination,
       amount: 0,
       ata,
+      destination,
+      feePayer: signer,
+      mint,
       mintAuthority,
+      version: 0,
     })) satisfies BaseTransactionMessage<0>;
 
     const txSignable = (await buildMintTokensTransaction({
-      feePayer: signer,
-      version: 0,
-      mint,
-      destination,
       amount: 0n,
       ata,
-      mintAuthority,
+      destination,
+      feePayer: signer,
       latestBlockhash,
+      mint,
+      mintAuthority,
+      version: 0,
     })) satisfies BaseTransactionMessage<0> & TransactionMessageWithBlockhashLifetime;
 
     // Should be a signable transaction
-    signTransactionMessageWithSigners(txSignable);
+    void signTransactionMessageWithSigners(txSignable);
   }
-};
+});

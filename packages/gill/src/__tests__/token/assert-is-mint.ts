@@ -1,10 +1,11 @@
-import type { Mint } from "@solana-program/token-2022";
 import type { Account, Address, Lamports } from "@solana/kit";
 import {
   SOLANA_ERROR__ACCOUNTS__ACCOUNT_NOT_FOUND,
   SOLANA_ERROR__ACCOUNTS__FAILED_TO_DECODE_ACCOUNT,
   SolanaError,
 } from "@solana/kit";
+import type { Mint } from "@solana-program/token-2022";
+
 import { assertIsMint } from "../../programs";
 
 describe("assertIsMint", () => {
@@ -23,7 +24,7 @@ describe("assertIsMint", () => {
   });
 
   it("should throw FAILED_TO_DECODE_ACCOUNT error when account has no data property", () => {
-    const invalidAccount = { address: "test" } as any;
+    const invalidAccount = { address: "test" } as never;
 
     expect(() => assertIsMint(invalidAccount)).toThrow(SolanaError);
     expect(() => assertIsMint(invalidAccount)).toThrow(
@@ -39,7 +40,7 @@ describe("assertIsMint", () => {
     const invalidAccount = {
       address: "test" as Address,
       data: { someOtherProperty: true },
-    } as any;
+    } as never;
 
     expect(() => assertIsMint(invalidAccount)).toThrow(SolanaError);
     expect(() => assertIsMint(invalidAccount)).toThrow(
@@ -55,12 +56,12 @@ describe("assertIsMint", () => {
     const validMintAccount: Account<Mint> = {
       address: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" as Address,
       data: {
-        mintAuthority: "authority" as any,
-        supply: 1000000n,
         decimals: 6,
+        extensions: [] as never,
+        freezeAuthority: null as never,
         isInitialized: true,
-        freezeAuthority: null as any,
-        extensions: [] as any,
+        mintAuthority: "authority" as never,
+        supply: 1000000n,
       },
       executable: false,
       lamports: 1461600n as Lamports,

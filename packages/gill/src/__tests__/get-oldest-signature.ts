@@ -1,13 +1,14 @@
 import { Address, isSolanaError, Signature, SOLANA_ERROR__TRANSACTION_ERROR__UNKNOWN } from "@solana/kit";
+
 import { getOldestSignatureForAddress } from "../core";
 
 describe("getOldestSignatureForAddress", () => {
   // Sample test data
   const mockAddress = "mockAddress123" as Address;
-  const mockSignature1 = { signature: "sig1" as Signature, slot: 100, blockTime: 1000 };
-  const mockSignature2 = { signature: "sig2" as Signature, slot: 90, blockTime: 900 };
-  const mockSignature3 = { signature: "sig3" as Signature, slot: 80, blockTime: 800 };
-  const mockSignature4 = { signature: "sig4" as Signature, slot: 70, blockTime: 700 };
+  const mockSignature1 = { blockTime: 1000, signature: "sig1" as Signature, slot: 100 };
+  const mockSignature2 = { blockTime: 900, signature: "sig2" as Signature, slot: 90 };
+  const mockSignature3 = { blockTime: 800, signature: "sig3" as Signature, slot: 80 };
+  const mockSignature4 = { blockTime: 700, signature: "sig4" as Signature, slot: 70 };
 
   // Reset mocks before each test
   beforeEach(() => {
@@ -21,7 +22,7 @@ describe("getOldestSignatureForAddress", () => {
       }),
     };
 
-    const result = await getOldestSignatureForAddress(mockRpc as any, mockAddress);
+    const result = await getOldestSignatureForAddress(mockRpc as never, mockAddress);
 
     expect(mockRpc.getSignaturesForAddress).toHaveBeenCalledWith(mockAddress, undefined);
     expect(result).toEqual(mockSignature3);
@@ -37,9 +38,9 @@ describe("getOldestSignatureForAddress", () => {
             Array(1000)
               .fill(null)
               .map((_, i) => ({
+                blockTime: 10000 - i * 10,
                 signature: `sig${i}`,
                 slot: 1000 - i,
-                blockTime: 10000 - i * 10,
               })),
           ),
         }))
@@ -48,7 +49,7 @@ describe("getOldestSignatureForAddress", () => {
         })),
     };
 
-    const result = await getOldestSignatureForAddress(mockRpc as any, mockAddress);
+    const result = await getOldestSignatureForAddress(mockRpc as never, mockAddress);
 
     // First call without before parameter
     expect(mockRpc.getSignaturesForAddress).toHaveBeenNthCalledWith(1, mockAddress, undefined);
@@ -72,13 +73,10 @@ describe("getOldestSignatureForAddress", () => {
       }),
     };
 
-    try {
-      await getOldestSignatureForAddress(mockRpc as any, mockAddress);
-      fail("Expected function to throw, but it did not");
-    } catch (err) {
-      expect(isSolanaError(err, SOLANA_ERROR__TRANSACTION_ERROR__UNKNOWN)).toBe(true);
-      expect((err as any).context.errorName).toBe("OldestSignatureNotFound");
-    }
+    const error = await getOldestSignatureForAddress(mockRpc as never, mockAddress).catch((err: unknown) => err);
+
+    expect(isSolanaError(error, SOLANA_ERROR__TRANSACTION_ERROR__UNKNOWN)).toBe(true);
+    expect((error as { context: { errorName: string } }).context.errorName).toBe("OldestSignatureNotFound");
   });
 
   it("returns the oldest signature from first batch if recursive call fails with 'not found'", async () => {
@@ -90,9 +88,9 @@ describe("getOldestSignatureForAddress", () => {
             Array(1000)
               .fill(null)
               .map((_, i) => ({
+                blockTime: 10000 - i * 10,
                 signature: `sig${i}`,
                 slot: 1000 - i,
-                blockTime: 10000 - i * 10,
               })),
           ),
         }))
@@ -101,12 +99,12 @@ describe("getOldestSignatureForAddress", () => {
         })),
     };
 
-    const result = await getOldestSignatureForAddress(mockRpc as any, mockAddress);
+    const result = await getOldestSignatureForAddress(mockRpc as never, mockAddress);
 
     expect(result).toEqual({
+      blockTime: 10,
       signature: "sig999",
       slot: 1,
-      blockTime: 10,
     });
   });
 
@@ -120,7 +118,7 @@ describe("getOldestSignatureForAddress", () => {
       }),
     };
 
-    await getOldestSignatureForAddress(mockRpc as any, mockAddress, { abortSignal });
+    await getOldestSignatureForAddress(mockRpc as never, mockAddress, { abortSignal });
 
     expect(mockRpc.getSignaturesForAddress).toHaveBeenCalledWith(mockAddress, expect.objectContaining({ abortSignal }));
     expect(mockSendFn).toHaveBeenCalledWith({ abortSignal });
@@ -134,21 +132,21 @@ describe("getOldestSignatureForAddress", () => {
     };
 
     const config = {
-      limit: 50,
-      before: "someSig" as Signature,
-      until: "untilSig" as Signature,
       abortSignal: new AbortController().signal,
+      before: "someSig" as Signature,
+      limit: 50,
+      until: "untilSig" as Signature,
     };
 
-    await getOldestSignatureForAddress(mockRpc as any, mockAddress, config);
+    await getOldestSignatureForAddress(mockRpc as never, mockAddress, config);
 
     expect(mockRpc.getSignaturesForAddress).toHaveBeenCalledWith(
       mockAddress,
       expect.objectContaining({
-        limit: 50,
-        before: "someSig",
-        until: "untilSig",
         abortSignal: config.abortSignal,
+        before: "someSig",
+        limit: 50,
+        until: "untilSig",
       }),
     );
   });
@@ -162,9 +160,9 @@ describe("getOldestSignatureForAddress", () => {
             Array(1000)
               .fill(null)
               .map((_, i) => ({
+                blockTime: 10000 - i * 10,
                 signature: `sig${i}`,
                 slot: 1000 - i,
-                blockTime: 10000 - i * 10,
               })),
           ),
         }))
@@ -173,6 +171,8 @@ describe("getOldestSignatureForAddress", () => {
         })),
     };
 
-    await expect(getOldestSignatureForAddress(mockRpc as any, mockAddress)).rejects.toEqual(new Error("Network error"));
+    await expect(getOldestSignatureForAddress(mockRpc as never, mockAddress)).rejects.toEqual(
+      new Error("Network error"),
+    );
   });
 });

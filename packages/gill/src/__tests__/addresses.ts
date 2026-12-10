@@ -1,5 +1,6 @@
 import { Address } from "@solana/kit";
 import { TOKEN_2022_PROGRAM_ADDRESS } from "@solana-program/token-2022";
+
 import {
   assertIsSupportedTokenProgram,
   checkedTokenProgramAddress,
@@ -44,10 +45,10 @@ describe("parseTokenProgramAddressOrMoniker", () => {
   });
 
   it("should handle case insensitivity for monikers", () => {
-    const result = parseTokenProgramAddressOrMoniker("TOKEN22" as any);
-    const result2 = parseTokenProgramAddressOrMoniker("tokenextension" as any);
-    const result3 = parseTokenProgramAddressOrMoniker("tokenextensions" as any);
-    const result4 = parseTokenProgramAddressOrMoniker("LEGACY" as any);
+    const result = parseTokenProgramAddressOrMoniker("TOKEN22" as never);
+    const result2 = parseTokenProgramAddressOrMoniker("tokenextension" as never);
+    const result3 = parseTokenProgramAddressOrMoniker("tokenextensions" as never);
+    const result4 = parseTokenProgramAddressOrMoniker("LEGACY" as never);
     expect(result).toBe(TOKEN_2022_PROGRAM_ADDRESS);
     expect(result2).toBe(TOKEN_2022_PROGRAM_ADDRESS);
     expect(result3).toBe(TOKEN_2022_PROGRAM_ADDRESS);
@@ -56,7 +57,7 @@ describe("parseTokenProgramAddressOrMoniker", () => {
 
   it("should throw error for unsupported token program", () => {
     expect(() => {
-      parseTokenProgramAddressOrMoniker("unsupported" as any);
+      parseTokenProgramAddressOrMoniker("unsupported" as never);
     }).toThrow("Unsupported token program");
   });
 });
@@ -104,7 +105,7 @@ describe("checkedTokenProgramAddress", () => {
 
   it("should throw for unsupported token program", () => {
     expect(() => {
-      checkedTokenProgramAddress("unsupported" as any);
+      checkedTokenProgramAddress("unsupported" as never);
     }).toThrow("Unsupported token program");
   });
 });

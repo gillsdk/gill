@@ -1,30 +1,29 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
-
 import type {
   BaseTransactionMessage,
-  TransactionMessageWithFeePayer,
   Rpc,
   SolanaRpcApi,
   TransactionMessageWithBlockhashLifetime,
+  TransactionMessageWithFeePayer,
 } from "@solana/kit";
 import { signTransactionMessageWithSigners } from "@solana/kit";
+
 import { prepareTransaction } from "../core";
 
 // [DESCRIBE] prepareTransaction
-async () => {
+void (async () => {
   const rpc = null as unknown as Rpc<SolanaRpcApi>;
 
   const transactionWithoutBlockhash = null as unknown as BaseTransactionMessage<"legacy"> &
     TransactionMessageWithFeePayer;
 
   const transactionWithBlockhash = null as unknown as BaseTransactionMessage<"legacy"> &
-    TransactionMessageWithFeePayer &
-    TransactionMessageWithBlockhashLifetime;
+    TransactionMessageWithBlockhashLifetime &
+    TransactionMessageWithFeePayer;
 
   // @ts-expect-error Base transaction should not be a signable
-  signTransactionMessageWithSigners(transaction);
+  void signTransactionMessageWithSigners(transaction);
 
-  signTransactionMessageWithSigners(transactionWithBlockhash);
+  void signTransactionMessageWithSigners(transactionWithBlockhash);
 
   // Supports input transactions without a blockhash
   {
@@ -33,7 +32,7 @@ async () => {
       transaction: transactionWithoutBlockhash,
     });
 
-    signTransactionMessageWithSigners(newTx);
+    void signTransactionMessageWithSigners(newTx);
   }
 
   // Supports input transactions with a blockhash
@@ -43,6 +42,6 @@ async () => {
       transaction: transactionWithBlockhash,
     });
 
-    signTransactionMessageWithSigners(newTx);
+    void signTransactionMessageWithSigners(newTx);
   }
-};
+});
