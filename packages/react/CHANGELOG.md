@@ -1,5 +1,27 @@
 # @gillsdk/react
 
+## 0.8.0
+
+### Patch Changes
+
+- [#358](https://github.com/gillsdk/gill/pull/358)
+  [`754dcf7`](https://github.com/gillsdk/gill/commit/754dcf707a068b2003dd6118a7278d98eeee6aef) Thanks
+  [@nickfrosty](https://github.com/nickfrosty)! - apply the `BigInt.prototype.toJSON` patch when `SolanaProvider`,
+  `useSolanaClient`, or a hook that reads from the RPC is first used, instead of on import, so the package can be tree
+  shaken. `useUpdateSolanaClient` does not apply it.
+
+  **Check your code:** if you relied on only importing `@gillsdk/react` to `JSON.stringify` values containing a `bigint`
+  (like in server side prefetching or dehydration that runs before any of the above), it now throws
+  `TypeError: Do not know how to serialize a BigInt`. Pass a replacer instead:
+
+  ```ts
+  JSON.stringify(value, (_, v) => (typeof v === "bigint" ? String(v) : v));
+  ```
+
+- Updated dependencies [[`b17bcf5`](https://github.com/gillsdk/gill/commit/b17bcf581a20dcfb2a7f2c3aa0efa0281542609d),
+  [`607b4aa`](https://github.com/gillsdk/gill/commit/607b4aa49e4a4a74be91601f28676da17592a720)]:
+  - gill@0.14.1
+
 ## 0.7.0
 
 ## 0.6.2
