@@ -1,5 +1,20 @@
 # @gillsdk/solana-pay
 
+## 0.8.0
+
+### Minor Changes
+
+- [#347](https://github.com/gillsdk/gill/pull/347)
+  [`c4430e5`](https://github.com/gillsdk/gill/commit/c4430e5caf6f3ed462779af2a69b815e9e2707cc) Thanks
+  [@nickfrosty](https://github.com/nickfrosty)! - made explicit types for parsed and non parsed solana pay transaction
+  request response
+
+### Patch Changes
+
+- Updated dependencies [[`b17bcf5`](https://github.com/gillsdk/gill/commit/b17bcf581a20dcfb2a7f2c3aa0efa0281542609d),
+  [`607b4aa`](https://github.com/gillsdk/gill/commit/607b4aa49e4a4a74be91601f28676da17592a720)]:
+  - gill@0.14.1
+
 ## 0.7.0
 
 ### Minor Changes

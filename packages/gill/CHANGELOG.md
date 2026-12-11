@@ -1,5 +1,24 @@
 # gill
 
+## 0.14.1
+
+### Patch Changes
+
+- [#359](https://github.com/gillsdk/gill/pull/359)
+  [`b17bcf5`](https://github.com/gillsdk/gill/commit/b17bcf581a20dcfb2a7f2c3aa0efa0281542609d) Thanks
+  [@nickfrosty](https://github.com/nickfrosty)! - raise the default `computeUnitLimit` of `buildMintTokensTransaction`
+  and `buildTransferTokensTransaction` from `31_000` to `80_000`. the old limit was too low for some transactions that
+  create the destination token account.
+
+  also raise the default for `buildCreateTokenTransaction` with the original token program from `60_000` to `80_000`,
+  since creating the metadata of some mints needed more. if you set `computeUnitPrice`, the higher limits also raise the
+  priority fee when you rely on the default
+
+- [#356](https://github.com/gillsdk/gill/pull/356)
+  [`607b4aa`](https://github.com/gillsdk/gill/commit/607b4aa49e4a4a74be91601f28676da17592a720) Thanks
+  [@nickfrosty](https://github.com/nickfrosty)! - lint fixes across the source (import and key ordering, unused type
+  imports, `return await`). no api changes
+
 ## 0.14.0
 
 ### Minor Changes
