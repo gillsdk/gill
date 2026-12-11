@@ -22,12 +22,14 @@ type GetCreateTokenTransactionInput = Simplify<
  *
  * The transaction has the following defaults:
  * - Default `version` = `legacy`
- * - Default `computeUnitLimit` = `31_000`
+ * - Default `computeUnitLimit` = `80_000`
  *
  * @remarks
  *
- * - minting without creating the ata is generally < 10_000cu
- * - validating the ata onchain during creation results in a ~5000cu fluctuation
+ * - with a 1 iteration associated token account (ata) bump search, minting uses about:
+ *    - existing ata: 9_200cu (token), 6_900cu (token-2022)
+ *    - creating the ata: 25_300cu (token), 20_800cu (token-2022)
+ * - each further bump search iteration adds 1_500cu, so the cost depends on the `destination` and `mint`
  *
  * @example
  * ```
@@ -77,20 +79,15 @@ export async function buildMintTokensTransaction<
     args.ata = await getAssociatedTokenAccountAddress(args.mint, args.destination, args.tokenProgram);
   }
 
-  // default a reasonably low computeUnitLimit based on simulation data
   if (!args.computeUnitLimit) {
     /**
-     * for TOKEN_PROGRAM_ADDRESS and multiple simulation attempts,
-     * minting tokens costs the following:
-     * - when not creating the ata: 9156cu
-     * - when creating the ata: 26535cu
+     * creating the ata costs the most: about 25_500cu (token) or 20_800cu (token-2022), measured on a local validator,
+     * plus 1_500cu for each ata bump search iteration after the first. more than `n` iterations happens 1 in 2^n times.
      *
-     * for TOKEN_2022_PROGRAM_ADDRESS and multiple simulation attempts,
-     * minting tokens costs the following:
-     * - when not creating the ata: 8978cu
-     * - when creating the ata: 22567cu
+     * `80_000` covers 37 iterations for token (40 for token-2022), so about 1 in 137 billion accounts need more.
+     * the spare room also allows for token-2022 mints with extensions that enlarge the token account
      */
-    args.computeUnitLimit = 31_000;
+    args.computeUnitLimit = 80_000;
   }
 
   return createTransaction(
