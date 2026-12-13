@@ -94,3 +94,43 @@ import { createSolanaClient, type SolanaClusterMoniker } from "gill";
 
 </Step>
 </Steps>
+
+## Missing Web Crypto types
+
+Keypairs and signers in gill are built on the standard
+[Web Crypto APIs](https://developer.mozilla.org/en-US/docs/Web/API/Web_Crypto_API), so their types
+reference globals like `CryptoKey` and `CryptoKeyPair`. TypeScript declares `CryptoKeyPair` in its
+`DOM` and `WebWorker` libraries. If your `tsconfig.json` sets the `lib` compiler option without
+either of them, like `"lib": ["ESNext"]` (which some project templates generate), that type is
+missing.
+
+With `skipLibCheck` enabled (the common default), you will only see an error where your own code
+names the type, while values like `signer.keyPair` silently lose their types and editor completions:
+
+```
+error TS2552: Cannot find name 'CryptoKeyPair'. Did you mean 'CryptoKey'?
+```
+
+With `skipLibCheck` disabled, a similar error is also reported from inside the `@solana/*` type
+declarations that gill depends on, such as `@solana/keys` and `@solana/signers`.
+
+Installing `@types/node` does not fix this, since NodeJS declares `CryptoKeyPair` in the `webcrypto`
+namespace of its `crypto` module rather than as a global.
+
+### Solution
+
+Add `DOM` to the `lib` compiler option in your project's `tsconfig.json`:
+
+```ts
+{
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM"],
+  }
+}
+```
+
+Alternatively, remove the `lib` option entirely and TypeScript will include the default libraries
+for your configured `target`, which include `DOM`.
+
+This only affects type checking. At runtime, browsers and current versions of NodeJS, Bun, and Deno
+provide the Web Crypto APIs that gill uses.
